@@ -90,7 +90,7 @@ get_header();
 }
 .fp-contact-page__columns {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) 300px;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* equal widths on large screens */
 	gap: 28px;
 	align-items: start; /* tops of Calendly + map card line up */
 }
