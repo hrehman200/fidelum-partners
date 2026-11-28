@@ -1,0 +1,40 @@
+body {
+    font-family: 'Helvetica', Arial, sans-serif;
+  }
+
+.question {
+    margin-bottom: 10px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+table th,
+table td {
+    border: 1px solid black;
+    padding: 8px;
+    text-align: left;
+}
+
+table th {
+    background-color: #f2f2f2;
+}
+
+label {
+    margin-right: 20px;
+}
+
+.question {
+    margin-bottom: 40px;
+}
+
+table#resultsTable {
+    display: none;
+}
+
+.error-message {
+    padding:10px 0;
+    display:inline-block;
+}
