@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $calendly_url = 'https://calendly.com/fidelum/30min?primary_color=0F8674&text_color=222628';
 $map_src      = 'https://maps.google.com/maps?q=125+Strafford+Ave,+Ste+116+Wayne,+PA+19087&output=embed&z=13';
-$press_kit    = content_url( 'uploads/2019/07/2019-HUMAN-Brand-Speaking-Training-Press-Kit.pdf' );
+$press_kit    = 'https://fidelum.com/wp-content/uploads/2026/05/HUMAN%20Brand%20Speaking%20%26%20Training%20Press%20Kit%202026.pdf';
 
 get_header();
 ?>
