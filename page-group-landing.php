@@ -63,7 +63,7 @@ if (function_exists('fidelum_render_org_tabs')) {
 <header class="fg-header">
 	<div class="fg-header__inner">
 		<a class="fg-logo" href="<?php echo esc_url(home_url('/')); ?>">
-			<img src="<?php echo esc_url($assets . '/logo-group-header.png'); ?>" alt="Fidelum Group" width="274" height="116">
+			<img src="<?php echo esc_url($assets . '/logo-group-header.png'); ?>" alt="Fidelum Group" width="200" height="85">
 		</a>
 		<div class="fg-header__actions">
 			<a class="fg-contact-link" href="#fg-connect">Contact Us</a>

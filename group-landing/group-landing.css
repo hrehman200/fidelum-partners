@@ -172,8 +172,9 @@ body.fg-landing a.fg-org-tab--health span {
 }
 
 .fg-logo img {
-  width: 274px;
-  max-width: min(274px, 70vw);
+  /* Match Partners (~240×85) / Health (~170×66) header logo scale */
+  width: 200px;
+  max-width: min(200px, 70vw);
   height: auto;
 }
 
@@ -659,7 +660,7 @@ body.fg-landing.translated-rtl {
   }
 
   .fg-logo img {
-    width: 220px;
+    width: 160px;
   }
 
   .fg-hero h1 {
