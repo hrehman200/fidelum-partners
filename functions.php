@@ -1384,11 +1384,21 @@ add_action('wp_enqueue_scripts', function () {
 }, 100);
 
 add_action('wp_print_scripts', function () {
-	if (!is_page_template('page-group-landing.php') && !(is_front_page() && function_exists('fidelum_is_group_host') && fidelum_is_group_host() && empty($_GET['fg_partners']))) {
+	$is_group_landing = is_page_template('page-group-landing.php')
+		|| (is_front_page() && function_exists('fidelum_is_group_host') && fidelum_is_group_host() && empty($_GET['fg_partners']));
+	/*
+	 * CF7 reCAPTCHA site key is registered for fidelum.com, not fidelumpartners.com.
+	 * Loading it on Partners shows "ERROR for site owner: Invalid domain for site key".
+	 * Contact-us uses Calendly (no CF7 form), so dequeue there / on Partners host.
+	 */
+	$is_partners_host = function_exists('fidelum_is_partners_host') && fidelum_is_partners_host();
+	$is_partners_contact = is_page('contact-us') || is_page_template('page-contact-us.php');
+
+	if (!$is_group_landing && !$is_partners_host && !$is_partners_contact) {
 		return;
 	}
-	// Keep Google Translate (same widget as fidelum.com); strip captcha chrome only.
 	wp_dequeue_script('google-recaptcha');
+	wp_dequeue_script('wpcf7-recaptcha');
 	wp_dequeue_script('google-invisible-recaptcha');
 }, 100);
 
