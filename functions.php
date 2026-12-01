@@ -618,7 +618,7 @@ function fidelum_org_tabs_active() {
 	return 'group';
 }
 
-function fidelum_render_org_tabs() {
+function fidelum_org_tabs_markup() {
 	$active = fidelum_org_tabs_active();
 	$show_human_brand = ($active === 'partners');
 	$group_url = 'https://fidelum.com/';
@@ -643,63 +643,51 @@ function fidelum_render_org_tabs() {
 		$tabs .= '<a href="' . esc_url($human_url) . '" class="' . esc_attr($b_cls) . '" data-vars-ga-category="HB-Click-Trigger"></a>';
 	}
 	// Compact markup avoids wpautop inserting <br> between tabs.
-	echo '<div id="tabbed-navigation"><div class="container"><div class="tab-menu">'
+	return '<div id="tabbed-navigation"><div class="container"><div class="tab-menu">'
 		. $tabs
 		. '</div><div class="contact-information"><p>Call us, we can help: <a href="tel:+16109944000">610-994-4000</a><span class="bullet-point-sep"></span><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/company/fidelum-partners/"><i class="fa-brands fa-linkedin fp-social-icons"></i></a></p></div></div></div>';
+}
+
+function fidelum_render_org_tabs() {
+	echo fidelum_org_tabs_markup();
 }
 
 /**
  * Partners still uses a Beaver Builder header HTML module with the OLD tab strip:
  * Partners → http://fidelum.com/ (now Group), Health, Human Brand — no Group tab.
- * Swap that block for the shared org tab bar on the Partners host.
+ * Replace it in the browser (no full-page output buffering — that blanked Partners).
  */
-function fidelum_partners_replace_legacy_tabs($html) {
-	if (!is_string($html) || $html === '' || strpos($html, 'id="tabbed-navigation"') === false) {
-		return $html;
-	}
+function fidelum_partners_fix_legacy_tabs_script() {
 	if (!function_exists('fidelum_is_partners_host') || !fidelum_is_partners_host()) {
-		return $html;
+		return;
 	}
-	// Group landing already prints the correct bar via page-group-landing.php.
 	if (is_page_template('page-group-landing.php')) {
-		return $html;
+		return;
 	}
-
-	ob_start();
-	fidelum_render_org_tabs();
-	$replacement = ob_get_clean();
-
-	$replaced = preg_replace(
-		'#<div id="tabbed-navigation">[\s\S]*?</style>\s*</div>#',
-		$replacement,
-		$html,
-		1,
-		$count
-	);
-	if (!$count || !is_string($replaced)) {
-		return $html;
-	}
-
-	// Header logo still linked to www.fidelum.com in BB — keep it on Partners.
+	$markup = fidelum_org_tabs_markup();
 	$partners_home = 'https://fidelumpartners.com/';
-	$replaced = preg_replace(
-		'#href="https?://(?:www\.)?fidelum\.com/?"(\s[^>]*>\s*<img[^>]*(?:fidelum-partners-logo|alt="Fidelum Partners"))#i',
-		'href="' . esc_url($partners_home) . '"$1',
-		$replaced
-	);
-
-	return is_string($replaced) ? $replaced : $html;
+	?>
+<script>
+(function () {
+	var nav = document.getElementById('tabbed-navigation');
+	if (!nav || !nav.parentNode) return;
+	var tmp = document.createElement('div');
+	tmp.innerHTML = <?php echo wp_json_encode($markup); ?>;
+	var next = tmp.firstElementChild;
+	if (next) nav.parentNode.replaceChild(next, nav);
+	document.querySelectorAll('a[href]').forEach(function (a) {
+		var img = a.querySelector('img[alt="Fidelum Partners"], img.fl-photo-img');
+		if (!img) return;
+		var href = a.getAttribute('href') || '';
+		if (/fidelum\.com/i.test(href) && !/fidelumpartners\.com/i.test(href)) {
+			a.setAttribute('href', <?php echo wp_json_encode($partners_home); ?>);
+		}
+	});
+})();
+</script>
+	<?php
 }
-
-add_action('template_redirect', function () {
-	if (is_admin() || wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST)) {
-		return;
-	}
-	if (!function_exists('fidelum_is_partners_host') || !fidelum_is_partners_host()) {
-		return;
-	}
-	ob_start('fidelum_partners_replace_legacy_tabs');
-}, 0);
+add_action('wp_footer', 'fidelum_partners_fix_legacy_tabs_script', 5);
 
 function fl_tabbed_section_styles() {
 	$tab_uploads = trailingslashit( content_url( 'uploads/2023/11' ) );
